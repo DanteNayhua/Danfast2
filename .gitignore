@@ -1,0 +1,24 @@
+# Entornos virtuales y dependencias locales
+.venv/
+venv/
+env/
+node_modules/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Artefactos de compilación y caché
+dist/
+build/
+out/
+__pycache__/
+*.py[cod]
+*.log
+
+# Archivos del sistema e IDE
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

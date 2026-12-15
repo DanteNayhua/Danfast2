@@ -1,0 +1,17 @@
+{
+  "name": "Danfast — Comida Rápida",
+  "short_name": "Danfast",
+  "description": "Pedidos rápidos y reservaciones de mesas en Danfast.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF7",
+  "theme_color": "#E11D48",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

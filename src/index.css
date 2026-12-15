@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-danfast-primary: #E11D48;
+  --color-danfast-primary-dark: #BE123C;
+  --color-danfast-accent: #F59E0B;
+  --color-danfast-accent-dark: #D97706;
+  --color-danfast-bg: #FFFBF7;
+  --color-danfast-ink: #18181B;
+  --color-danfast-muted: #52525B;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-danfast-bg);
+    color: var(--color-danfast-ink);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
