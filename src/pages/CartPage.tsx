@@ -67,20 +67,22 @@ export function CartPage() {
 
   return (
     <div className="space-y-4 pb-6">
-      <h1 className="font-display text-xl font-extrabold">Tu Carrito</h1>
+      <h1 className="font-display text-xl font-extrabold text-white">Tu Carrito</h1>
 
       <div className="space-y-2.5">
         {items.map((entry) => (
           <div
             key={`${entry.item.id}-${entry.notes}`}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#18181B] p-3"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-sm font-bold">{entry.item.name}</p>
+              <p className="truncate font-display text-sm font-bold text-white">
+                {entry.item.name}
+              </p>
               {entry.notes && (
-                <p className="truncate text-xs text-[#52525B]">Nota: {entry.notes}</p>
+                <p className="truncate text-xs text-zinc-400">Nota: {entry.notes}</p>
               )}
-              <p className="mt-1 text-xs font-semibold text-[#E11D48]">
+              <p className="mt-1 text-xs font-semibold text-[#FB923C]">
                 {formatCurrency(entry.item.price * entry.quantity)}
               </p>
             </div>
@@ -92,11 +94,11 @@ export function CartPage() {
                 onClick={() =>
                   updateQuantity(entry.item.id, entry.notes, entry.quantity - 1)
                 }
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-100 text-zinc-700"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-[24px] text-center text-xs font-bold">
+              <span className="min-w-[24px] text-center text-xs font-bold text-white">
                 {entry.quantity}
               </span>
               <button
@@ -109,7 +111,7 @@ export function CartPage() {
                     Math.min(MAX_ITEM_QUANTITY, entry.quantity + 1),
                   )
                 }
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-100 text-zinc-700"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -117,7 +119,7 @@ export function CartPage() {
                 type="button"
                 aria-label={`Eliminar ${entry.item.name}`}
                 onClick={() => removeItem(entry.item.id, entry.notes)}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-zinc-400 hover:text-red-600"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -128,10 +130,10 @@ export function CartPage() {
 
       <form
         onSubmit={handleCheckout}
-        className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4"
+        className="space-y-4 rounded-2xl border border-zinc-800 bg-[#18181B] p-4"
       >
         <div>
-          <span className="block text-xs font-bold text-[#52525B]">
+          <span className="block text-xs font-bold text-zinc-400">
             Modalidad de entrega
           </span>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -142,8 +144,8 @@ export function CartPage() {
                 onClick={() => setOrderType(mode)}
                 className={`min-h-[44px] rounded-xl border text-xs font-bold transition ${
                   orderType === mode
-                    ? 'border-[#E11D48] bg-rose-50 text-[#E11D48]'
-                    : 'border-zinc-200 text-[#52525B]'
+                    ? 'border-[#F97316] bg-orange-500/15 text-[#FB923C]'
+                    : 'border-zinc-700 bg-zinc-900 text-zinc-300'
                 }`}
               >
                 {mode === 'pickup' ? 'Recoger en local' : `Delivery (+${formatCurrency(DELIVERY_FEE)})`}
@@ -153,7 +155,7 @@ export function CartPage() {
         </div>
 
         <div>
-          <label htmlFor="checkout-phone" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="checkout-phone" className="block text-xs font-bold text-zinc-400">
             Teléfono de contacto
           </label>
           <input
@@ -163,7 +165,7 @@ export function CartPage() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Ej. 5512345678"
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#F97316] focus:outline-none"
           />
         </div>
 
@@ -171,7 +173,7 @@ export function CartPage() {
           <div>
             <label
               htmlFor="checkout-address"
-              className="block text-xs font-bold text-[#52525B]"
+              className="block text-xs font-bold text-zinc-400"
             >
               Dirección de entrega
             </label>
@@ -182,43 +184,43 @@ export function CartPage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Calle, número, referencias..."
-              className="mt-1 w-full rounded-xl border border-zinc-300 p-3 text-sm focus:border-[#E11D48] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#F97316] focus:outline-none"
             />
           </div>
         )}
 
         <div>
-          <label htmlFor="payment-method" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="payment-method" className="block text-xs font-bold text-zinc-400">
             Método de pago al recibir / en caja
           </label>
           <select
             id="payment-method"
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
           >
             <option value="cash">Efectivo</option>
             <option value="card_on_delivery">Tarjeta en terminal al recibir</option>
           </select>
         </div>
 
-        <div className="space-y-1 border-t border-zinc-200 pt-3 text-sm">
-          <div className="flex justify-between text-[#52525B]">
+        <div className="space-y-1 border-t border-zinc-800 pt-3 text-sm">
+          <div className="flex justify-between text-zinc-400">
             <span>Subtotal</span>
             <span>{formatCurrency(subtotal)}</span>
           </div>
-          <div className="flex justify-between text-[#52525B]">
+          <div className="flex justify-between text-zinc-400">
             <span>Envío</span>
             <span>{formatCurrency(deliveryFee)}</span>
           </div>
-          <div className="flex justify-between font-display text-base font-extrabold text-[#18181B]">
+          <div className="flex justify-between font-display text-base font-extrabold text-white">
             <span>Total</span>
-            <span>{formatCurrency(total)}</span>
+            <span className="text-[#FB923C]">{formatCurrency(total)}</span>
           </div>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-300">
             {error}
           </p>
         )}
@@ -226,7 +228,7 @@ export function CartPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="min-h-[48px] w-full rounded-xl bg-[#E11D48] text-sm font-extrabold text-white transition hover:bg-[#BE123C] disabled:opacity-60"
+          className="min-h-[48px] w-full rounded-xl bg-[#F97316] text-sm font-extrabold text-[#09090B] transition hover:bg-[#EA580C] disabled:opacity-60"
         >
           {!user
             ? 'Inicia sesión para confirmar'

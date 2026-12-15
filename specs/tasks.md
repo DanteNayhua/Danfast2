@@ -32,3 +32,21 @@
 ## Fase 6 — Infraestructura Cloud, Auth productiva, despliegue y `walkthrough.md`
 - [x] **T-14**: Configurar `.env` con credenciales productivas, habilitar Email/Password + Google OAuth en Firebase Auth y desplegar `firestore.rules`, `firestore.indexes.json` y Hosting con `firebase.cmd`.
 - [x] **T-15**: Validar despliegue en producción (`https://danfast-cf51a.web.app`) y generar `walkthrough.md` con evidencias reales verificadas (tests, URLs, builds y lecciones aprendidas).
+
+## Fase 7 — Mejoras del módulo de Menú en `/admin` (`imageUrl` y eliminación)
+- [x] **T-16**: Verificar y corregir `firestore.rules` para que `allow delete: if isAdmin();` en `menuItems/{itemId}` funcione sin depender de `request.resource.data`, y agregar `deleteDemoMenuItem` en `src/services/localDemoStore.ts` conectado a `deleteMenuItem` (`deleteDoc`) en `src/services/menu.service.ts`.
+- [x] **T-17**: Implementar validación de `imageUrl` (`https://`, `http://`, `data:image/` o vacío) en `src/utils/validation.ts` y mapa de SVGs por defecto según categoría (`combos`, `burgers`, `pollo`, `snacks`, `bebidas`) en `src/config/constants.ts`.
+- [x] **T-18**: Actualizar `src/pages/AdminPage.tsx` con el campo opcional `URL de imagen (https://...)`, vista previa en miniatura con fallback SVG por categoría, y botón **Eliminar** junto al estado **Disponible/Agotado** con confirmación (`window.confirm`).
+- [x] **T-19**: Añadir pruebas unitarias en `tests/unit/validation.test.ts` y pruebas de componente para `/admin` en `tests/components/AppFlow.test.tsx`; ejecutar `npm.cmd run typecheck`, `npm.cmd test` y `npm.cmd run build`.
+- [x] **T-20**: Desplegar `firestore:rules` y `hosting` a Firebase (`danfast-cf51a.web.app`) y actualizar `walkthrough.md` con las nuevas evidencias.
+
+## Fase 8 — Edición de platillos y selector de archivo de imagen en `/admin`
+- [x] **T-21**: Crear `src/utils/imageFile.ts` para validar y optimizar/convertir archivos de imagen seleccionados (`image/*`) a `data:image/...` compacto compatible con Firestore Spark (con respaldo seguro si no hay soporte canvas).
+- [x] **T-22**: Actualizar `src/pages/AdminPage.tsx` para reemplazar el campo de URL manual por un selector de archivo de imagen (`<input type="file" accept="image/*" />`) con vista previa y botón para usar SVG por defecto, además de agregar el botón **Editar** por platillo para modificar `name`, `description`, `price`, `category` e `imageUrl` mediante `updateMenuItem`.
+- [x] **T-23**: Actualizar pruebas en `tests/unit/validation.test.ts` y `tests/components/AppFlow.test.tsx` para cubrir selección de imagen y edición completa de platillos; ejecutar `npm.cmd run typecheck`, `npm.cmd test` y `npm.cmd run build`.
+- [x] **T-24**: Desplegar a Firebase Hosting (`danfast-cf51a.web.app`) y actualizar `walkthrough.md`.
+
+## Fase 9 — Rebranding: Nuevo logotipo y tema Naranja y Negro
+- [x] **T-25**: Guardar el nuevo logotipo en `src/assets/logo.jpg` y `public/logo.jpg`, actualizar `Logo.tsx`, `index.html`, `public/manifest.webmanifest` y `public/favicon.svg`.
+- [x] **T-26**: Actualizar los tokens cromáticos en `src/index.css` y todas las vistas/componentes (`MobileShell`, `MenuPage`, `MenuItemModal`, `CartPage`, `OrdersPage`, `ReservationsPage`, `AuthPage`, `ProfilePage`, `AdminPage`, `Badge`, `EmptyState`, `constants.ts`) al tema naranja y negro (`#F97316` / `#09090B` / `#18181B`).
+- [x] **T-27**: Ejecutar `npm.cmd run typecheck`, `npm.cmd test` y `npm.cmd run build`; desplegar a Firebase Hosting (`danfast-cf51a.web.app`) y actualizar `walkthrough.md`.

@@ -24,3 +24,25 @@ export function validateCheckoutInput(params: {
   }
   return { valid: true };
 }
+
+export function validateMenuImageUrl(url: string): {
+  valid: boolean;
+  normalized: string;
+  error?: string;
+} {
+  const trimmed = url.trim();
+  if (!trimmed) {
+    return { valid: true, normalized: '' };
+  }
+
+  const hasValidPrefix = /^(https?:\/\/\S+|data:image\/.+)/i.test(trimmed);
+  if (!hasValidPrefix) {
+    return {
+      valid: false,
+      normalized: trimmed,
+      error: 'La URL de imagen debe comenzar con https://, http:// o data:image/.',
+    };
+  }
+
+  return { valid: true, normalized: trimmed };
+}

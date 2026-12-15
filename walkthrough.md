@@ -10,7 +10,7 @@
 - **Gobernanza y reglas**: [AGENTS.md](./AGENTS.md), [project-rules.md](./project-rules.md), [.editorconfig](./.editorconfig), [.gitignore](./.gitignore)
 - **Especificación funcional y branding**: [specs/spec.md](./specs/spec.md) (`Aprobada`)
 - **Arquitectura, modelo de datos y seguridad**: [specs/plan.md](./specs/plan.md) (`Aprobada`)
-- **Plan de ejecución atómica**: [specs/tasks.md](./specs/tasks.md) (`T-01` a `T-15`)
+- **Plan de ejecución atómica**: [specs/tasks.md](./specs/tasks.md) (`T-01` a `T-27`)
 
 ---
 
@@ -19,17 +19,19 @@
 ### Chequeo de tipos y build productivo (`dist/`)
 - **Comando**: `npm.cmd --prefix miproyecto run typecheck` → `tsc --noEmit` (**0 errores**).
 - **Comando**: `npm.cmd --prefix miproyecto run build` → `tsc --noEmit && vite build`:
-  - `dist/index.html` (`1.02 kB`)
-  - `dist/assets/index-CLpubeiB.css` (`23.74 kB`)
-  - `dist/assets/index-Df2_nLSI.js` (`807.17 kB`)
+  - `dist/index.html` (`1.08 kB`)
+  - `dist/assets/logo-Bvc7Aroy.jpg` (`348.43 kB`)
+  - `dist/assets/index-DShkkkd7.css` (`27.33 kB`)
+  - `dist/assets/index-DxJ3Ui8W.js` (`817.79 kB`)
 
 ### Suite de pruebas automatizadas (`vitest run`)
 - **Comando**: `npm.cmd --prefix miproyecto test`
-- **Resultado observado**: **4 archivos aprobados, 11 pruebas aprobadas**:
+- **Resultado observado**: **5 archivos aprobados, 17 pruebas aprobadas**:
   - `tests/unit/orderWorkflow.test.ts`: 2 pruebas aprobadas (`RN-03`).
   - `tests/unit/pricing.test.ts`: 3 pruebas aprobadas (`RN-02`, `RN-04`, `RN-05`).
   - `tests/unit/reservations.test.ts`: 3 pruebas aprobadas (`RN-06`, `RN-07`).
-  - `tests/components/AppFlow.test.tsx`: 3 pruebas aprobadas (catálogo/filtros/carrito, registro + checkout pickup + seguimiento, bloqueo de `/admin`).
+  - `tests/unit/validation.test.ts`: 5 pruebas aprobadas (`RN-09`: validación de `imageUrl`, lectura de archivos de imagen y SVG por defecto según categoría).
+  - `tests/components/AppFlow.test.tsx`: 4 pruebas aprobadas (catálogo/filtros/carrito, registro + checkout pickup + seguimiento, bloqueo de `/admin` para no-admins, y flujo admin completo: selección de imagen local / SVG por defecto, creación, edición y eliminación con `window.confirm`).
 
 ### Validación de servidor local (`localhost`)
 - **Sonda HTTP contra Vite (`http://127.0.0.1:5174/`)**:
@@ -43,12 +45,16 @@
 
 - **Proyecto Firebase**: `danfast-cf51a` (Número `518538030812`, plan Spark)
 - **Base de datos Firestore**: `(default)` en `southamerica-west1 (Santiago)`
-- **Despliegue CLI**: `firebase.cmd deploy --only firestore:rules,firestore:indexes,hosting --project danfast-cf51a --non-interactive` (exit code `0`):
-  - `firestore.rules` compilado y liberado en `cloud.firestore`.
-  - `firestore.indexes.json` desplegado en `(default)`.
-  - `hosting[danfast-cf51a]`: 5 archivos de `dist/` cargados y versión publicada.
+- **Despliegue CLI**:
+  - Inicial: `firebase.cmd deploy --only firestore:rules,firestore:indexes,hosting --project danfast-cf51a --non-interactive` (exit code `0`).
+  - Actualización Menú Admin (`T-20`): `firebase.cmd deploy --only firestore:rules,hosting --project danfast-cf51a --config miproyecto/firebase.json --non-interactive` (exit code `0`):
+    - `firestore.rules` compilado y liberado en `cloud.firestore` (regla `allow delete: if isAdmin();` separada de `create, update` en `menuItems/{itemId}`).
+    - `hosting[danfast-cf51a]`: 5 archivos de `dist/` cargados y nueva versión publicada en `https://danfast-cf51a.web.app`.
+  - Actualización Edición y Selector de Imagen (`T-24`): `firebase.cmd deploy --only hosting --project danfast-cf51a --config miproyecto/firebase.json --non-interactive` (exit code `0`, 5 archivos de `dist/` cargados y versión publicada).
+  - Rebranding Logo y Tema Naranja/Negro (`T-27`): `firebase.cmd deploy --only hosting --project danfast-cf51a --config miproyecto/firebase.json --non-interactive` (exit code `0`, 7 archivos de `dist/` cargados y versión publicada).
 - **URLs operativas verificadas (HTTP 200)**:
-  - App en producción: `https://danfast-cf51a.web.app/` → `200` (`Danfast` presente)
+  - App en producción: `https://danfast-cf51a.web.app/` → `200` (verificado tras el despliegue de Fase 9)
+  - Logotipo público: `https://danfast-cf51a.web.app/logo.jpg` → `200`
   - Ruta SPA `/reservas`: `https://danfast-cf51a.web.app/reservas` → `200`
   - Manifiesto PWA: `https://danfast-cf51a.web.app/manifest.webmanifest` → `200`
   - Consola Firebase: `https://console.firebase.google.com/project/danfast-cf51a/overview`
@@ -67,3 +73,5 @@
 2. **Aislamiento de pruebas con `.env` real**: Al configurar `.env` con credenciales reales de Firebase, Vitest intentó conectarse a `firestore.googleapis.com`; mockear `src/config/env` en `AppFlow.test.tsx` mantuvo los tests deterministas y sin tocar datos productivos.
 3. **`localStorage` en Node.js v26 + jsdom**: Node 26 emitió advertencias experimentales de `localStorage`; agregar un polyfill en memoria en `tests/setup.ts` estabilizó las pruebas de integración.
 4. **Valor de Spec-Driven Development (SDD)**: Auditar `spec.md` y `plan.md` antes de crear `tasks.md` y escribir código evitó inconsistencias entre UI, reglas de negocio y `firestore.rules`.
+5. **Reglas `delete` en Firestore (`request.resource`)**: En `firestore.rules`, agrupar `allow create, update, delete` con validaciones sobre `request.resource.data` bloqueaba `deleteDoc` porque `request.resource` no existe al eliminar un documento. Separar `allow delete: if isAdmin();` permitió que solo usuarios con `role == 'admin'` eliminen platillos en `menuItems`.
+6. **Imágenes sin Firebase Storage (plan Spark)**: Optimizar/redimensionar el archivo seleccionado en cliente (`readAndOptimizeImageFile`, máx. `480px` y `350_000` caracteres `data:image/...`) junto con SVGs locales por categoría (`DEFAULT_MENU_IMAGES`) permite seleccionar imágenes desde el dispositivo sin exceder el límite de documento de Firestore ni requerir Firebase Storage.

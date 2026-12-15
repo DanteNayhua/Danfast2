@@ -13,7 +13,13 @@ import {
 import { db } from '../config/firebase';
 import { isFirebaseConfigured } from '../config/env';
 import type { MenuCategory, MenuItem } from '../types/domain';
-import { DEMO_KEYS, getDemoMenu, saveDemoMenu, subscribeDemoKey } from './localDemoStore';
+import {
+  DEMO_KEYS,
+  deleteDemoMenuItem,
+  getDemoMenu,
+  saveDemoMenu,
+  subscribeDemoKey,
+} from './localDemoStore';
 import { SEED_MENU_ITEMS } from './seedData';
 
 function mapMenuDoc(id: string, data: Record<string, unknown>): MenuItem {
@@ -116,7 +122,7 @@ export async function updateMenuItem(
 
 export async function deleteMenuItem(itemId: string): Promise<void> {
   if (!isFirebaseConfigured || !db) {
-    saveDemoMenu(getDemoMenu().filter((item) => item.id !== itemId));
+    deleteDemoMenuItem(itemId);
     return;
   }
   await deleteDoc(doc(db, 'menuItems', itemId));

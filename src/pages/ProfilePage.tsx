@@ -32,22 +32,22 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-4 pb-6">
-      <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4">
+      <div className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-[#18181B] p-4">
         <div>
-          <h1 className="font-display text-lg font-extrabold">{user.displayName}</h1>
-          <p className="text-xs text-[#52525B]">{user.email}</p>
+          <h1 className="font-display text-lg font-extrabold text-white">{user.displayName}</h1>
+          <p className="text-xs text-zinc-400">{user.email}</p>
         </div>
-        <Badge tone={user.role === 'admin' ? 'amber' : 'primary'}>
+        <Badge tone={user.role === 'admin' ? 'primary' : 'neutral'}>
           {user.role === 'admin' ? 'Administrador' : 'Cliente'}
         </Badge>
       </div>
 
       <form
         onSubmit={handleSave}
-        className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4"
+        className="space-y-3 rounded-2xl border border-zinc-800 bg-[#18181B] p-4"
       >
         <div>
-          <label htmlFor="prof-name" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="prof-name" className="block text-xs font-bold text-zinc-400">
             Nombre
           </label>
           <input
@@ -56,12 +56,12 @@ export function ProfilePage() {
             required
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="prof-phone" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="prof-phone" className="block text-xs font-bold text-zinc-400">
             Teléfono predeterminado
           </label>
           <input
@@ -69,12 +69,12 @@ export function ProfilePage() {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="prof-addr" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="prof-addr" className="block text-xs font-bold text-zinc-400">
             Dirección predeterminada
           </label>
           <textarea
@@ -82,19 +82,19 @@ export function ProfilePage() {
             rows={2}
             value={defaultAddress}
             onChange={(e) => setDefaultAddress(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-zinc-300 p-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
           />
         </div>
 
         {saved && (
-          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+          <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300">
             Perfil actualizado correctamente.
           </p>
         )}
 
         <button
           type="submit"
-          className="min-h-[44px] w-full rounded-xl bg-[#18181B] text-sm font-bold text-white hover:bg-zinc-800"
+          className="min-h-[44px] w-full rounded-xl bg-[#F97316] text-sm font-extrabold text-[#09090B] transition hover:bg-[#EA580C]"
         >
           Guardar cambios
         </button>
@@ -103,7 +103,7 @@ export function ProfilePage() {
       <button
         type="button"
         onClick={() => void logout()}
-        className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white text-sm font-bold text-red-700 hover:bg-red-50"
+        className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-[#18181B] text-sm font-bold text-red-400 hover:bg-red-500/10"
       >
         <LogOut className="h-4 w-4" />
         Cerrar sesión

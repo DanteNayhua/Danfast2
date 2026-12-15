@@ -14,7 +14,7 @@
 | :--- | :--- | :--- |
 | Frontend | **React + TypeScript + Vite** | Arranque rápido en `localhost`, tipado estricto y empaquetado óptimo para PWA/Mobile-First |
 | Enrutamiento | **React Router** | Navegación limpia entre Menú, Carrito, Pedidos, Reservas, Auth, Perfil y Admin |
-| Estilos / UI | **Tailwind CSS + Lucide Icons** | Desarrollo ágil mobile-first con tokens exactos de branding (`#E11D48`, `#F59E0B`, `#FFFBF7`) |
+| Estilos / UI | **Tailwind CSS + Lucide Icons** | Desarrollo ágil mobile-first con tokens exactos de branding naranja y negro (`#F97316`, `#09090B`, `#18181B`) |
 | BaaS / Auth / BD | **Firebase (Auth + Cloud Firestore)** | Autenticación nativa Email/Password + Google OAuth y sincronización en tiempo real de pedidos y reservas |
 | Hosting | **Firebase Hosting** | Despliegue web productivo integrado con rewrites SPA y HTTPS automático |
 | Testing y Calidad | **Vitest + React Testing Library + ESLint + `tsc`** | Validación unitaria de reglas de negocio, pruebas de componentes y chequeo de tipos antes de desplegar |
@@ -30,7 +30,7 @@
 - **Fronteras de seguridad (`firestore.rules`)**:
   - Las reglas de Firestore actúan como barrera autoritativa de datos:
     - `users/{uid}`: Lectura/escritura solo por el dueño (`request.auth.uid == uid`), impidiendo que un usuario modifique su propio campo `role` a `"admin"`.
-    - `menuItems/{itemId}`: Lectura pública; escritura únicamente si `isAdmin()`.
+    - `menuItems/{itemId}`: Lectura pública; `create` y `update` únicamente si `isAdmin()` con `price > 0`; `delete` únicamente si `isAdmin()` (regla separada porque `request.resource` no existe en borrados).
     - `orders/{orderId}`: Creación solo autenticado (`request.auth.uid == request.resource.data.userId`, `status == "pendiente"`, `total > 0`); lectura por el dueño o `admin`; actualización restringida según `RN-03` (dueño solo cancela desde `pendiente`, `admin` gestiona flujo operativo).
     - `reservations/{reservationId}`: Creación solo autenticado (`status == "solicitada"`, `1 <= partySize <= 10`); lectura por dueño o `admin`; cancelación por dueño o gestión por `admin`.
 - **Variables de entorno (`.env`)**:
@@ -101,24 +101,27 @@ reservations/{reservationId}
 ```text
 miproyecto/
 ├── public/
-│   └── manifest.webmanifest     # Metadatos PWA de Danfast
+│   ├── logo.jpg                 # Logotipo oficial Danfast para icono/PWA
+│   └── manifest.webmanifest     # Metadatos PWA de Danfast (tema naranja y negro)
 ├── src/
 │   ├── assets/
-│   │   └── logo.svg             # Isotipo SVG oficial de Danfast
+│   │   └── logo.jpg             # Logotipo oficial circular Danfast
 │   ├── config/
 │   │   ├── env.ts               # Lectura y validación de variables VITE_FIREBASE_*
 │   │   ├── firebase.ts          # Inicialización segura de Auth y Firestore
-│   │   └── constants.ts         # Categorías, horarios, tarifa delivery, estados
+│   │   ├── constants.ts         # Categorías, horarios, tarifa delivery, estados, SVGs por categoría
 │   ├── types/
 │   │   └── domain.ts            # Interfaces TypeScript y tipos de dominio
 │   ├── utils/
 │   │   ├── pricing.ts           # Cálculos de subtotal, deliveryFee y total
 │   │   ├── orderWorkflow.ts     # Transiciones válidas de estado (RN-03)
 │   │   ├── reservations.ts      # Generación/validación de bloques horarios y aforo (RN-06/07)
-│   │   └── validation.ts        # Validación de checkout, teléfono y dirección
+│   │   ├── validation.ts        # Validación de checkout, teléfono, dirección, imageUrl y archivos de imagen
+│   │   └── imageFile.ts         # Lectura y optimización cliente de imágenes seleccionadas a data:image/ compacto
 │   ├── services/
 │   │   ├── auth.service.ts      # Email/Password, Google OAuth y perfil en users/{uid}
-│   │   ├── menu.service.ts      # Lectura en tiempo real y CRUD admin de menú + seed inicial
+│   │   ├── localDemoStore.ts    # Persistencia local demo incluyendo deleteDemoMenuItem
+│   │   ├── menu.service.ts      # Lectura en tiempo real y CRUD admin de menú (create/update/deleteDoc) + seed inicial
 │   │   ├── orders.service.ts    # Creación con verificación de disponibilidad y escucha en tiempo real
 │   │   └── reservations.service.ts # Creación con verificación de cupo y actualización de estado
 │   ├── context/
@@ -138,7 +141,7 @@ miproyecto/
 │   │   ├── ReservationsPage.tsx # SCR-05
 │   │   ├── AuthPage.tsx         # SCR-06
 │   │   ├── ProfilePage.tsx      # SCR-07
-│   │   └── AdminPage.tsx        # SCR-08 (protegida por rol admin)
+│   │   └── AdminPage.tsx        # SCR-08 (protegida por rol admin; crear/editar platillos, selector de imagen con preview/SVG y eliminación confirmada)
 │   ├── App.tsx                  # Rutas y guardas de autenticación/rol
 │   ├── main.tsx                 # Punto de entrada y estilos globales
 │   └── index.css                # Tailwind + fuentes + variables de branding
@@ -156,8 +159,9 @@ miproyecto/
    - `pricing.test.ts`: Cálculo exacto de subtotal, envío `0` para `pickup` y tarifa fija para `delivery` (`RN-02`, `RN-04`).
    - `orderWorkflow.test.ts`: Validación de transiciones permitidas y bloqueos por rol (`RN-03`).
    - `reservations.test.ts`: Horarios operativos, rechazo de fechas pasadas, límites `1..10` comensales y límite de `40` por franja (`RN-06`, `RN-07`).
+   - `validation.test.ts`: Validación de `imageUrl`, rechazo de archivos no-imagen/vacíos y asignación de SVG por defecto según categoría (`RN-09`).
 2. **Pruebas de componentes (`React Testing Library`)**:
-   - Renderizado de catálogo, filtrado por categoría, bloqueo de ítem agotado (`RN-05`), flujo de carrito y validación de formulario de checkout (`EDGE-01`, `EDGE-05`).
+   - Renderizado de catálogo, filtrado por categoría, bloqueo de ítem agotado (`RN-05`), flujo de carrito, validación de formulario de checkout (`EDGE-01`, `EDGE-05`), y módulo de menú en `/admin` (creación seleccionando imagen local o SVG por defecto, edición de platillo existente, vista previa y eliminación con confirmación `window.confirm`).
 3. **Validación local (`localhost`)**:
    - Compilación limpia (`tsc` + `vite build`), ejecución completa de `vitest` y verificación visual en navegador (responsive mobile-first, paleta HEX, tipografías y logo).
 4. **Validación en producción**:

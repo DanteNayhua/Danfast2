@@ -104,19 +104,19 @@ export function ReservationsPage() {
   return (
     <div className="space-y-5 pb-6">
       <div>
-        <h1 className="font-display text-xl font-extrabold">Reserva tu Mesa</h1>
-        <p className="text-xs text-[#52525B]">
+        <h1 className="font-display text-xl font-extrabold text-white">Reserva tu Mesa</h1>
+        <p className="text-xs text-zinc-400">
           Horario operativo de 11:00 a 21:30 · Hasta {MAX_PARTY_SIZE} comensales por reserva.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4"
+        className="space-y-3 rounded-2xl border border-zinc-800 bg-[#18181B] p-4"
       >
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="res-date" className="block text-xs font-bold text-[#52525B]">
+            <label htmlFor="res-date" className="block text-xs font-bold text-zinc-400">
               Fecha
             </label>
             <input
@@ -126,19 +126,19 @@ export function ReservationsPage() {
               min={getTodayDateInput()}
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="res-time" className="block text-xs font-bold text-[#52525B]">
+            <label htmlFor="res-time" className="block text-xs font-bold text-zinc-400">
               Horario
             </label>
             <select
               id="res-time"
               value={timeSlot}
               onChange={(e) => setTimeSlot(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
             >
               {timeSlots.map((slot) => (
                 <option key={slot} value={slot}>
@@ -151,7 +151,7 @@ export function ReservationsPage() {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="res-party" className="block text-xs font-bold text-[#52525B]">
+            <label htmlFor="res-party" className="block text-xs font-bold text-zinc-400">
               Comensales
             </label>
             <input
@@ -162,12 +162,12 @@ export function ReservationsPage() {
               max={MAX_PARTY_SIZE}
               value={partySize}
               onChange={(e) => setPartySize(Number(e.target.value))}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white focus:border-[#F97316] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="res-phone" className="block text-xs font-bold text-[#52525B]">
+            <label htmlFor="res-phone" className="block text-xs font-bold text-zinc-400">
               Teléfono
             </label>
             <input
@@ -177,13 +177,13 @@ export function ReservationsPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Ej. 5512345678"
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#F97316] focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="res-notes" className="block text-xs font-bold text-[#52525B]">
+          <label htmlFor="res-notes" className="block text-xs font-bold text-zinc-400">
             Preferencia o notas (opcional)
           </label>
           <input
@@ -193,17 +193,17 @@ export function ReservationsPage() {
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Ej. mesa cerca de ventana, silla de bebé"
             maxLength={120}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-300 px-3 text-sm focus:border-[#E11D48] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#F97316] focus:outline-none"
           />
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-300">
             {error}
           </p>
         )}
         {success && (
-          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+          <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300">
             {success}
           </p>
         )}
@@ -211,30 +211,30 @@ export function ReservationsPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="min-h-[46px] w-full rounded-xl bg-[#E11D48] text-sm font-extrabold text-white transition hover:bg-[#BE123C] disabled:opacity-60"
+          className="min-h-[46px] w-full rounded-xl bg-[#F97316] text-sm font-extrabold text-[#09090B] transition hover:bg-[#EA580C] disabled:opacity-60"
         >
           {isSubmitting ? 'Reservando...' : 'Solicitar reservación'}
         </button>
       </form>
 
       <section className="space-y-2.5">
-        <h2 className="font-display text-base font-bold">Mis Reservaciones</h2>
+        <h2 className="font-display text-base font-bold text-white">Mis Reservaciones</h2>
         {reservations.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-4 text-center text-xs text-[#52525B]">
+          <p className="rounded-2xl border border-dashed border-zinc-800 bg-[#18181B] p-4 text-center text-xs text-zinc-400">
             No tienes reservaciones registradas todavía.
           </p>
         ) : (
           reservations.map((res) => (
             <article
               key={res.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#18181B] p-4"
             >
               <div>
-                <p className="font-display text-sm font-bold">
+                <p className="font-display text-sm font-bold text-white">
                   {res.date} · {res.timeSlot}
                 </p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-[#52525B]">
-                  <Users className="h-3.5 w-3.5" /> {res.partySize} personas
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-400">
+                  <Users className="h-3.5 w-3.5 text-[#F97316]" /> {res.partySize} personas
                   {res.notes ? ` · ${res.notes}` : ''}
                 </p>
               </div>
@@ -246,7 +246,7 @@ export function ReservationsPage() {
                   <button
                     type="button"
                     onClick={() => handleCancel(res)}
-                    className="text-xs font-bold text-red-600 hover:underline"
+                    className="text-xs font-bold text-red-400 hover:underline"
                   >
                     Cancelar
                   </button>

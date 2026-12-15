@@ -45,7 +45,7 @@
 | `SCR-05` | `/reservas` | **Reservaciones** | `customer` | Formulario para elegir fecha, franja horaria (bloques de 30 min), número de personas (1–10) y notas + historial de reservas propias con opción de cancelar. |
 | `SCR-06` | `/auth` | **Acceso y Registro** | `guest` | Pestañas *Iniciar sesión* / *Crear cuenta* con Email/Password y botón **Continuar con Google**. |
 | `SCR-07` | `/perfil` | **Perfil** | `customer`, `admin` | Muestra nombre, correo, teléfono/dirección predeterminada editable y botón cerrar sesión. |
-| `SCR-08` | `/admin` | **Panel Restaurante** | `admin` | 3 pestañas: **Pedidos** (filtrar y avanzar estado), **Reservas** (confirmar/rechazar/completar) y **Menú** (crear/editar/activar o desactivar platillos). |
+| `SCR-08` | `/admin` | **Panel Restaurante** | `admin` | 3 pestañas: **Pedidos** (filtrar y avanzar estado), **Reservas** (confirmar/rechazar/completar) y **Menú** (crear/editar platillos con selector de archivo de imagen o SVG por categoría y vista previa, activar/desactivar y eliminar con confirmación). |
 
 ---
 
@@ -66,7 +66,12 @@
 - `RN-07` **Ciclo de vida de reservaciones**:
   - Estados: `solicitada` → `confirmada` | `rechazada` → `completada` | `cancelada`.
   - El cliente puede cancelar su propia reserva mientras esté en `solicitada` o `confirmada` antes de la fecha/hora reservada.
-- `RN-08` **Aislamiento de acceso**: Ningún `customer` puede leer, listar ni modificar pedidos, reservas o perfiles de otros usuarios; solo `admin` puede modificar `menuItems` y gestionar órdenes/reservas globales.
+- `RN-08` **Aislamiento de acceso**: Ningún `customer` puede leer, listar ni modificar pedidos, reservas o perfiles de otros usuarios; solo `admin` puede modificar o eliminar `menuItems` y gestionar órdenes/reservas globales.
+- `RN-09` **Edición, selección de imagen y eliminación de platillos en `/admin`**:
+  - El administrador puede **editar** cualquier platillo existente (`name`, `description`, `price`, `category`, `imageUrl`) desde la lista de Menú en `/admin` y guardar los cambios o cancelar la edición.
+  - En lugar de escribir una URL manual, el formulario permite **seleccionar un archivo de imagen** (`image/*`) desde el dispositivo; el archivo se valida y se optimiza/convierte en cliente a `data:image/...` compacto (compatible con el plan Spark y el límite de documento de Firestore, sin requerir Firebase Storage).
+  - Si no se selecciona una imagen (o se limpia la selección), se asigna automáticamente un SVG por defecto acorde a la categoría (`combos`, `burgers`, `pollo`, `snacks`, `bebidas`).
+  - Eliminar un platillo desde `/admin` exige confirmación explícita del administrador (`window.confirm`) antes de borrar el documento en Firestore / tienda local.
 
 ---
 
@@ -77,7 +82,7 @@
 | **Crear Pedido** | `items[]` (id, qty, notes), `type` (`pickup`\|`delivery`), `address?`, `phone`, `paymentMethod` (`cash`\|`card_on_delivery`) | `items.length >= 1`; `1 <= qty <= 20`; todos los ítems disponibles; si `delivery`, `address` y `phone` válidos | Documento creado en `orders/{orderId}` con `status: "pendiente"`, código corto legible (ej. `DF-XXXX`), `createdAt` y limpieza del carrito. |
 | **Actualizar Estado Pedido** | `orderId`, `nextStatus` | Usuario `admin` (o `customer` dueño solo si `pendiente` → `cancelado`); transición válida según `RN-03` | Actualización de `status` y `updatedAt` reflejada en tiempo real en `SCR-04` y `SCR-08`. |
 | **Crear Reservación** | `date` (`YYYY-MM-DD`), `timeSlot` (`HH:mm`), `partySize` (1–10), `notes?` | Fecha/hora futura dentro de horario operativo; `1 <= partySize <= 10`; cupo del bloque <= 40 | Documento creado en `reservations/{reservationId}` con `status: "solicitada"`. |
-| **Gestionar Menú** | `name`, `description`, `price` (> 0), `category`, `imageUrl`, `available` | Usuario `admin`; `price > 0`; `name` no vacío | Platillo creado/actualizado en `menuItems/{itemId}` visible inmediatamente en `SCR-01`. |
+| **Gestionar Menú** | `name`, `description`, `price` (> 0), `category`, archivo de imagen (`image/*`) o `imageUrl`, `available` (y `itemId` al editar/eliminar) | Usuario `admin`; `price > 0`; `name` no vacío; archivo seleccionado debe ser imagen válida (`image/*`) optimizado a `data:image/` compacto (sin imagen asigna SVG de categoría); `window.confirm` al eliminar | Platillo creado, actualizado (edición de campos o disponibilidad) o eliminado en `menuItems/{itemId}`, reflejado inmediatamente en `SCR-01` y `SCR-08`. |
 
 ---
 
@@ -88,22 +93,23 @@
 - `EDGE-04` **Acceso no autorizado a `/admin` o recursos ajenos**: Redirección inmediata en UI para no-admins y rechazo estricto (`permission-denied`) en Firestore Security Rules.
 - `EDGE-05` **Estado vacío**: Pantallas de menú sin resultados de búsqueda, carrito vacío, sin pedidos o sin reservas muestran estado vacío claro con CTA directo (*"Explorar menú"*).
 - `EDGE-06` **Cierre de sesión / cambio de usuario**: Limpiar suscripciones activas de Firestore (`onSnapshot`) y estado privado en memoria al cerrar sesión.
+- `EDGE-07` **Archivo de imagen inválido o demasiado pesado**: Si el administrador selecciona un archivo que no es imagen (`image/*`) o supera el tamaño máximo tras optimizarse para Firestore, se rechaza con un mensaje de error claro manteniendo la vista previa anterior / SVG por defecto.
 
 ---
 
-## 7. Identidad Corporativa (Branding y Lineamientos UI/UX Propuestos)
-- **Paleta cromática (HEX)**:
-  - Primario (Rojo Danfast): `#E11D48` *(Hover/Activo: `#BE123C`)*
-  - Secundario / Acento (Ámbar Dorado): `#F59E0B` *(Hover: `#D97706`)*
-  - Fondo principal: `#FFFBF7` *(Blanco cálido)*
-  - Superficies / Tarjetas: `#FFFFFF`
-  - Texto principal: `#18181B` | Texto secundario: `#52525B` | Bordes: `#E4E4E7`
-  - Estados semánticos: Éxito `#16A34A` | Advertencia `#D97706` | Error `#DC2626`
+## 7. Identidad Corporativa (Branding y Lineamientos UI/UX Actualizados)
+- **Paleta cromática (HEX — Naranja y Negro)**:
+  - Primario (Naranja Danfast): `#F97316` *(Hover/Activo: `#EA580C`, Claro/Acento: `#FB923C`)*
+  - Secundario / Acento (Ámbar Fuego): `#F59E0B` *(Hover: `#D97706`)*
+  - Fondo principal (Negro Carbón): `#09090B`
+  - Superficies / Tarjetas: `#18181B` *(Inputs/Elevado: `#27272A`)*
+  - Texto principal: `#FAFAFA` | Texto secundario: `#A1A1AA` | Bordes: `#27272A`
+  - Estados semánticos: Éxito `#22C55E` | Advertencia `#F59E0B` | Error `#EF4444`
 - **Tipografía**:
   - Títulos y marca: `Plus Jakarta Sans` (pesos `700`, `800`)
   - Cuerpo y controles UI: `Inter` (pesos `400`, `500`, `600`)
 - **Tono de comunicación**: Ágil, cercano, directo y apetitoso (microcopy breve centrado en velocidad y claridad: *"Pide rápido, disfruta al instante"*, *"Reserva tu mesa en segundos"*).
-- **Logotipo**: Isotipo vectorial SVG personalizado (rayo/llama minimalista combinada con silueta de burger) + wordmark **Danfast**, almacenado localmente en `src/assets/logo.svg` sin depender de URLs externas frágiles.
+- **Logotipo**: Emblema circular oficial **Danfast · Comida Rápida** en tonos negro y naranja, almacenado localmente en `src/assets/logo.jpg` y `public/logo.jpg` (para PWA/favicon), acompañado del wordmark **Danfast**.
 - **Lineamientos UI/UX**:
   - Diseño **Mobile-First**: contenedor móvil óptimo (`max-w-md` / diseño adaptable con barra de navegación inferior fija en móvil: *Menú, Pedidos, Reservas, Perfil* y header limpio en escritorio).
   - Objetivos táctiles mínimos de `44x44px`, contraste WCAG AA en textos y botones, badges de estado diferenciados por color + etiqueta textual.
@@ -115,7 +121,7 @@ Antes de aprobar este `spec.md`, confirmar o ajustar:
 1. **Formato**: ¿Confirmamos **Web App Mobile-First / PWA** (para correr en `localhost` y desplegar en Firebase Hosting)?
 2. **Alcance de roles**: ¿Incluimos el **Panel Restaurante (`/admin`)** dentro del MVP?
 3. **Pagos y entregas**: ¿Confirmamos **Pickup + Delivery** con pago **contra entrega / en caja** (sin pasarela de tarjeta real en MVP)?
-4. **Branding HEX**: ¿Apruebas la paleta `#E11D48` / `#F59E0B` / `#FFFBF7` y tipografías `Plus Jakarta Sans` + `Inter`?
+4. **Branding HEX**: Paleta **naranja y negro** (`#F97316` / `#09090B` / `#18181B`) y tipografías `Plus Jakarta Sans` + `Inter`.
 
 ### Checklist de aprobación
 - [x] Sin ambigüedades en actores, reglas y flujos

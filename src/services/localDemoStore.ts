@@ -75,6 +75,10 @@ export function saveDemoMenu(items: MenuItem[]): void {
   writeJson(STORAGE_KEYS.menu, items);
 }
 
+export function deleteDemoMenuItem(itemId: string): void {
+  saveDemoMenu(getDemoMenu().filter((item) => item.id !== itemId));
+}
+
 export function getDemoOrders(): Order[] {
   return readJson<Order[]>(STORAGE_KEYS.orders, []);
 }

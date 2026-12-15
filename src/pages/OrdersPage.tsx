@@ -63,10 +63,10 @@ export function OrdersPage() {
 
   return (
     <div className="space-y-4 pb-6">
-      <h1 className="font-display text-xl font-extrabold">Mis Pedidos</h1>
+      <h1 className="font-display text-xl font-extrabold text-white">Mis Pedidos</h1>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-300">
           {error}
         </p>
       )}
@@ -84,14 +84,14 @@ export function OrdersPage() {
           {orders.map((order) => (
             <article
               key={order.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs"
+              className="rounded-2xl border border-zinc-800 bg-[#18181B] p-4 shadow-2xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="font-display text-sm font-extrabold">
+                  <span className="font-display text-sm font-extrabold text-white">
                     {order.orderCode}
                   </span>
-                  <p className="text-xs text-[#52525B]">
+                  <p className="text-xs text-zinc-400">
                     {order.type === 'pickup' ? 'Recoger en local' : 'Delivery'} ·{' '}
                     {new Date(order.createdAt).toLocaleString()}
                   </p>
@@ -101,29 +101,29 @@ export function OrdersPage() {
                 </Badge>
               </div>
 
-              <ul className="mt-3 space-y-1 border-t border-zinc-100 pt-2 text-xs text-[#52525B]">
+              <ul className="mt-3 space-y-1 border-t border-zinc-800 pt-2 text-xs text-zinc-400">
                 {order.items.map((item, idx) => (
                   <li key={`${item.itemId}-${idx}`} className="flex justify-between">
                     <span>
                       {item.quantity}x {item.name}
                       {item.notes ? ` (${item.notes})` : ''}
                     </span>
-                    <span className="font-semibold text-[#18181B]">
+                    <span className="font-semibold text-zinc-100">
                       {formatCurrency(item.subtotal)}
                     </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2">
-                <span className="font-display text-sm font-extrabold">
+              <div className="mt-3 flex items-center justify-between border-t border-zinc-800 pt-2">
+                <span className="font-display text-sm font-extrabold text-[#FB923C]">
                   Total: {formatCurrency(order.total)}
                 </span>
                 {order.status === 'pendiente' && (
                   <button
                     type="button"
                     onClick={() => handleCancel(order)}
-                    className="min-h-[38px] rounded-xl border border-red-200 px-3 text-xs font-bold text-red-700 hover:bg-red-50"
+                    className="min-h-[38px] rounded-xl border border-red-500/40 bg-red-500/10 px-3 text-xs font-bold text-red-300 hover:bg-red-500/20"
                   >
                     Cancelar pedido
                   </button>
